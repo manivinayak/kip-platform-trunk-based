@@ -1,0 +1,45 @@
+name: Deploy to Test
+
+on:
+  push:
+    branches:
+      - main
+
+# Concurrency: only one test deployment at a time
+concurrency:
+  group: deploy-test
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: test
+    # environment: test means this job will NOT PROCEED until required reviewers approve
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build
+        run: |
+          echo "Building application for test..."
+          python src/app.py --version
+
+      - name: Deploy to Test
+        run: |
+          echo "Deploying to test environment..."
+          echo "In real usage: docker build -t my-app:test . && docker push ... && helm upgrade ..."
+          echo "Test deployment completed at $(date)"
+
+      - name: Integration test suite
+        run: |
+          echo "Running integration tests against test environment..."
+          echo "This would normally call test APIs, verify data flows, e2e tests, etc."
